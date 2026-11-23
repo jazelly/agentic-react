@@ -1,0 +1,27 @@
+name: remotion
+description: One FrontierSWE Remotion trial with the upstream agent and verifier images
+root: ..
+env_file: ~/.config/agentic-node/bench.env
+secrets: [CURSOR_API_KEY]
+agent:
+  name: cursor-cli
+  plugin:
+    included_models: [composer-2.5]
+    allow_non_included_models: false
+models:
+  - {id: composer-2.5, label: Composer 2.5}
+variants:
+  control:
+    description: Upstream Remotion environment
+    dir: control
+baseline: control
+tiers: [high]
+suites:
+  - {id: frontierswe-v2, backend: harbor, tasks: [fitness-recap-video-in-remotion]}
+trials: 1
+concurrency: 1
+network: open
+budget:
+  stop_on_billed_cost: true
+  max_reported_cost_usd: 0
+  max_estimated_cost_usd: 5

@@ -21,7 +21,7 @@
 
 完整字段（repo URL、pinned SHA、dev/build/test/typecheck 命令、为什么选它、adapter 支持状态）在 [`manifest.json`](manifest.json)。
 
-外部长任务（只引用，不复制数据）：`../../agentic-node/benchmark/suites/swe-marathon`（`nextjs-vite-rewrite`）和 `frontierswe-v2`（Remotion）。
+SWE-Marathon remains an external reference in `manifest.json`. Run the optional [FrontierSWE Remotion experiment](HARBOR.md#remotion) separately.
 
 ## 目录
 

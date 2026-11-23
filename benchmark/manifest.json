@@ -345,8 +345,8 @@
     },
     {
       "id": "frontierswe-v2/fitness-recap-video-in-remotion",
-      "source": "../../agentic-node/benchmark/suites/frontierswe-v2 (no LICENSE, eval-only)",
-      "use": "Optional React + Remotion task. Reference only."
+      "source": "https://github.com/Proximal-Labs/frontier-swe-v2 (evaluation only)",
+      "use": "Standalone Harbor experiment: experiments/remotion.yaml."
     }
   ],
   "skipped": [
