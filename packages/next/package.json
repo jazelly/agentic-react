@@ -32,6 +32,11 @@
     "access": "public"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jazelly/agentic-react.git",
+    "directory": "packages/next"
+  },
   "peerDependencies": {
     "next": ">=13",
     "webpack": ">=5"
