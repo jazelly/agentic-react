@@ -34,6 +34,11 @@
     "access": "public"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jazelly/agentic-react.git",
+    "directory": "packages/core"
+  },
   "devDependencies": {
     "@types/react-reconciler": "0.26.7"
   },

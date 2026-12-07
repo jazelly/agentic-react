@@ -112,6 +112,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # npm Trusted Publishing (OIDC) needs npm >= 11.5.1; Node 22 ships npm 10.
+      - name: Require an OIDC-capable npm CLI
+        run: npm install --global 'npm@^11.5.1'
+
       - name: Version packages from changesets
         if: needs.preflight.outputs.release-mode == 'version'
         run: |
@@ -219,9 +223,6 @@ jobs:
         id: publish
         continue-on-error: true
         run: pnpm run release
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Ensure package publication succeeded
         if: steps.publish.outcome != 'success'
