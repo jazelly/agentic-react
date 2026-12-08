@@ -96,6 +96,8 @@ http://localhost:<vite-port>/mcp
 
 If `get-react-source-code` finds no matching element, inspect the optional `lastFailure` in the same response. It reports a recent Vite error or a browser exception with a recognizable React render stack. This is a clue, not proof that the error caused the missing match. The browser keeps one bounded message and location in memory. Browser frame coordinates refer to the served module. Error messages can contain application data.
 
+Set `includeRuntime: true` in `get-react-source-code` to inspect the selected component instance. The optional `runtime` field contains bounded props and state previews. On a miss, `lastFailure.runtime` can include the failed render and its previous committed values when the development renderer exposes the active fiber. A state array lists stateful hooks in order. Class state is an object. Only use this option for trusted pages. The tool masks common credential names, but strings can contain sensitive data.
+
 ### Webpack
 
 ```bash

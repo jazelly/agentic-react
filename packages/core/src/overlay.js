@@ -82,7 +82,57 @@ if (!Object.hasOwn(target, __AGENTIC_REACT__)) {
   Object.assign(target[__AGENTIC_REACT__], runtimeApi);
 }
 
-// Keep just the latest failure in this page. Never retain Error objects or props.
+// Copy a bounded set of scalars only. Never retain fibers or traverse application objects.
+const previewValue = (value) => {
+  if (typeof value === 'string') return value.slice(0, 64);
+  if (value === null || typeof value === 'boolean' || typeof value === 'number')
+    return value;
+  return `[${typeof value}]`;
+};
+
+const previewFields = (value) =>
+  Object.fromEntries(
+    Object.keys(value ?? {})
+      .slice(0, 8)
+      .map((key) => {
+        const field = Object.getOwnPropertyDescriptor(value, key);
+        const sensitive =
+          /password|secret|token|credential|cookie|session|auth|key/i.test(key);
+        return [key, sensitive ? '[redacted]' : previewValue(field?.value)];
+      }),
+  );
+
+const componentSnapshot = (fiber, rendering = false) => {
+  const props = rendering ? fiber.pendingProps : fiber.memoizedProps;
+  const component = bippy.getDisplayName(fiber.type);
+  if (fiber.tag === 1) {
+    return {
+      component,
+      props: previewFields(props),
+      state: previewFields(fiber.memoizedState),
+    };
+  }
+  const state = [];
+  for (
+    let hook = fiber.memoizedState;
+    hook && state.length < 8;
+    hook = hook.next
+  ) {
+    if (hook.queue && 'lastRenderedState' in hook.queue) {
+      state.push(previewValue(hook.memoizedState));
+    }
+  }
+  return { component, props: previewFields(props), state };
+};
+
+const selectedRuntime = (element) => {
+  const host = bippy.getFiberFromHostInstance(element);
+  if (!host) return;
+  let owner = bippy.getLatestFiber(host).return;
+  while (owner && !bippy.isCompositeFiber(owner)) owner = owner.return;
+  if (owner) return componentSnapshot(owner);
+};
+
 let lastFailure;
 target.addEventListener('error', (event) => {
   const stack = event.error?.stack;
@@ -98,13 +148,38 @@ target.addEventListener('error', (event) => {
     (item) => item.fileName && !item.fileName.includes('/node_modules/'),
   );
   if (!frame) return;
+  let runtime;
+  for (const renderer of bippy.getRDTHook().renderers.values()) {
+    const fiber = renderer.getCurrentFiber?.();
+    if (!fiber || !bippy.isCompositeFiber(fiber)) continue;
+    runtime = {
+      ...componentSnapshot(fiber, true),
+      previous: fiber.alternate
+        ? componentSnapshot(fiber.alternate)
+        : undefined,
+    };
+    break;
+  }
+  // React may rethrow after unwinding the fiber, with a different Error object.
+  const message = event.message.slice(0, 300);
+  const file = normalizeFileName(frame.fileName).split(/[?#]/)[0];
+  if (
+    !runtime &&
+    lastFailure?.runtime &&
+    lastFailure.message === message &&
+    lastFailure.file === file &&
+    lastFailure.line === frame.lineNumber &&
+    lastFailure.column === frame.columnNumber
+  )
+    return;
   lastFailure = {
     kind: 'react-render',
-    message: event.message.slice(0, 300),
+    message,
     functionName: frame.functionName,
-    file: normalizeFileName(frame.fileName).split(/[?#]/)[0],
+    file,
     line: frame.lineNumber,
     column: frame.columnNumber,
+    runtime,
   };
 });
 
@@ -350,19 +425,26 @@ const handleBridgeRequest = async (event, payload) => {
         return {
           success: false,
           reason: 'No element matched the provided search strings',
-          lastFailure,
+          lastFailure: lastFailure && {
+            ...lastFailure,
+            runtime: payload.includeRuntime ? lastFailure.runtime : undefined,
+          },
           matches: [],
           context: null,
         };
       }
 
       const chosenMatch = matches[0];
+      const runtime = payload.includeRuntime
+        ? selectedRuntime(chosenMatch.element)
+        : undefined;
       const context = await buildSelectionContextForElement(
         chosenMatch.element,
       );
 
       return {
         success: true,
+        runtime,
         matches: matches.map((match) => ({
           query: match.query,
           selector: match.selector,

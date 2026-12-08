@@ -982,6 +982,7 @@ export function initMcpServer(
               const response = (await requestRuntime<{
                 success: boolean;
                 reason?: string;
+                runtime?: unknown;
                 chosenMatch?: {
                   selector: string | null;
                   query: string;
@@ -1010,6 +1011,7 @@ export function initMcpServer(
               return toTextResponse({
                 success: true,
                 chosenMatch: response.chosenMatch,
+                runtime: response.runtime,
                 summary: buildSelectionContextSummary(enrichedContext, {
                   sourceRoot: rootDir,
                 }),
