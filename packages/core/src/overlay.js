@@ -1,4 +1,5 @@
 import * as bippy from 'bippy';
+import { normalizeFileName, parseStack } from 'bippy/source';
 import { createAgenticReactSettingsClient } from './core/settings/browser.js';
 import { highlightComponent } from './core/tools/component_highlighter.js';
 import { getComponentStates } from './core/tools/component_state_viewer.js';
@@ -81,9 +82,54 @@ if (!Object.hasOwn(target, __AGENTIC_REACT__)) {
   Object.assign(target[__AGENTIC_REACT__], runtimeApi);
 }
 
+// Keep just the latest failure in this page. Never retain Error objects or props.
+let lastFailure;
+target.addEventListener('error', (event) => {
+  const stack = event.error?.stack;
+  if (typeof stack !== 'string') return;
+  const frames = parseStack(stack);
+  const rendering = frames.some((frame) =>
+    /^(renderWithHooks|updateFunctionComponent|finishClassComponent|beginWork)$/.test(
+      frame.functionName,
+    ),
+  );
+  if (!rendering) return;
+  const frame = frames.find(
+    (item) => item.fileName && !item.fileName.includes('/node_modules/'),
+  );
+  if (!frame) return;
+  lastFailure = {
+    kind: 'react-render',
+    message: event.message.slice(0, 300),
+    functionName: frame.functionName,
+    file: normalizeFileName(frame.fileName).split(/[?#]/)[0],
+    line: frame.lineNumber,
+    column: frame.columnNumber,
+  };
+});
+
+if (import.meta.hot) {
+  import.meta.hot.on('vite:error', ({ err }) => {
+    lastFailure = {
+      kind: 'vite',
+      message: err.message.split('\n', 2).join(' ').slice(0, 400),
+      plugin: err.plugin,
+      file: (err.loc?.file || err.id)?.split('?')[0],
+      line: err.loc?.line,
+      column: err.loc?.column,
+    };
+  });
+  import.meta.hot.on('vite:beforeUpdate', () => {
+    lastFailure = undefined;
+  });
+}
+
 bippy.instrument({
   name: 'agentic-react',
   onCommitFiberRoot: (renderId, root) => {
+    if (root.current?.child && lastFailure?.kind === 'react-render') {
+      lastFailure = undefined;
+    }
     if (fiberRoots.has(renderId)) {
       fiberRoots.get(renderId).add(root);
     } else {
@@ -304,6 +350,7 @@ const handleBridgeRequest = async (event, payload) => {
         return {
           success: false,
           reason: 'No element matched the provided search strings',
+          lastFailure,
           matches: [],
           context: null,
         };

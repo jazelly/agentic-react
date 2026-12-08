@@ -94,6 +94,8 @@ The Vite adapter injects the core browser runtime, attaches the runtime bridge t
 http://localhost:<vite-port>/mcp
 ```
 
+If `get-react-source-code` finds no matching element, inspect the optional `lastFailure` in the same response. It reports a recent Vite error or a browser exception with a recognizable React render stack. This is a clue, not proof that the error caused the missing match. The browser keeps one bounded message and location in memory. Browser frame coordinates refer to the served module. Error messages can contain application data.
+
 ### Webpack
 
 ```bash
