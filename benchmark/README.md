@@ -6,6 +6,8 @@
 - **不只做 Vite**：主流 bundler 和 React 元框架各至少一个项目。
 - 零依赖脚本（Node ≥ 22），仓库 clone 在 `repos/`（已 gitignore）。
 
+See the [required token and USD reporting rules](METRICS.md#benchmark-reporting).
+
 ## 项目矩阵
 
 | id | bundler | framework | 渲染 | React | 包管理 | 许可 | 本机验证 |

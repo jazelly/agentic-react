@@ -13,11 +13,13 @@ export function parseClaude(file) {
   const u = result?.usage ?? {};
   return {
     agent: 'claude-code',
+    total_tokens: u.input_tokens == null || u.output_tokens == null ? null
+      : u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + u.output_tokens,
     output_tokens: u.output_tokens ?? null,
     reasoning_tokens: null, // not reported separately by Claude Code; thinking is inside output_tokens
     completion_tokens: null,
     input_tokens: u.input_tokens ?? null,
-    cached_input_tokens: (u.cache_read_input_tokens ?? 0) || null,
+    cached_input_tokens: u.cache_read_input_tokens ?? null,
     cache_creation_input_tokens: u.cache_creation_input_tokens ?? null,
     turns: result?.num_turns ?? assistant.length,
     tool_calls: toolUses.length,
@@ -38,6 +40,9 @@ export function parseCodex(file) {
   const out = sum('output_tokens'); const reasoning = sum('reasoning_output_tokens');
   return {
     agent: 'codex',
+    // Codex includes cached input in input_tokens and reasoning in output_tokens.
+    total_tokens: turns.length && turns.every((t) => t.usage?.input_tokens != null && t.usage?.output_tokens != null)
+      ? sum('input_tokens') + out : null,
     output_tokens: out, reasoning_tokens: reasoning, completion_tokens: out - reasoning,
     input_tokens: sum('input_tokens'), cached_input_tokens: sum('cached_input_tokens'), cache_creation_input_tokens: null,
     turns: tools.length + 1, // model calls ≈ tool rounds + final answer (codex does not emit per-request events)
