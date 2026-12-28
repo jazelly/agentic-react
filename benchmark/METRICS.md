@@ -2,27 +2,38 @@
 
 目标：在**同一任务、同一模型、同一 agent 版本**下，比较「baseline」和「agentic-react enabled」两组，量化 agentic-react 是否降低 AI agent 做 React 开发的成本，同时不降低成功率。
 
+## Benchmark reporting
+
+Always show **tokens and pricing (USD) together** in benchmark updates, tables, exports and conclusions. Show totals and percentage changes for both on the same attempts, alongside model calls, elapsed time and verifier passes/attempts. Token and price changes can have opposite signs.
+
+- Count unique calls. Break out uncached input, cache reads, cache writes and output. Include cache in total tokens and count cached input or reasoning only once when already included.
+- Prefer reconciled provider charges. Label CLI-reported costs, estimates and fixed-rate comparisons separately. For estimates record provider, model or route, price source, date, units and applicable rates. Multiply each billable category by its own rate and sum before rounding. Include separately priced tools when applicable.
+- Report missing charges as unknown with the reason and coverage. Never substitute zero or treat a reference price as a bill. Keep different pricing bases separate. For a local token-only measurement with no model calls, mark pricing N/A and explain why.
+- Include failures, retries and timeouts in spend. Report USD per attempt and total spend divided by verified passes (N/A with zero passes). Separately compare matched passes. Claim savings only for comparable outcomes, scope and pricing.
+
 ## 1. 主指标
 
 | 指标 | 定义 | 来源 |
 |---|---|---|
 | **success** | 任务的 `check.steps` 全部通过（非 optional 步骤）。由 `lib/task-kit.mjs#runChecks` 在 agent 结束后的 workspace 上执行 | checker |
+| **total_tokens** | Cache-inclusive input plus output, counting each category once | Agent usage |
+| **cost_usd** | Agent-reported USD, or null when missing. Show estimates separately. | Claude Code `total_cost_usd` |
 | **output_tokens** | 本次运行所有模型请求的输出 token 总和 = 推理 + 写出的代码/文本 + tool-call 参数 | agent usage |
 | ├ reasoning_tokens | 推理/思考 token（能拆时才拆）。Codex：`reasoning_output_tokens`；Claude Code：不单独上报，记 `null` | agent usage |
 | └ completion_tokens | `output_tokens - reasoning_tokens`（含 tool-call 参数）。另记 `tool_call_arg_chars` 作为 tool-call 参数的近似体量 | 计算 |
 | **turns** | 模型请求轮数（一次 assistant 回复 = 1 轮，含 tool 调用轮）。Claude Code：`result.num_turns`；Codex：`tool 调用数 + 1`（近似，Codex 不逐请求上报） | agent log |
 
-为什么 output 和 turns 是主指标：output token 单价通常是 input 的 4–8 倍，且不受 prompt cache 影响；每多一轮都要重付一遍（大部分被缓存的）上下文。定位更快、错误信息更短，体现在**更少的轮数**和**更少的推理/试错输出**上。
+Use output and turns to explain changes in price. A shorter output can offset an increase in low-priced cache reads. Always compare total tokens and USD for the same attempts.
 
 ## 2. 次指标
 
 | 指标 | 定义 |
 |---|---|
-| input_tokens | 非缓存输入 token（按 agent 口径；Codex 的 `input_tokens` 含 cached，需用 `input_tokens - cached_input_tokens` 得非缓存部分） |
+| input_tokens | Claude reports uncached input. Codex includes cache reads, so subtract `cached_input_tokens` before pricing fresh input. |
+| cache_creation_input_tokens | Claude cache writes, counted separately. Codex does not report this field. |
 | cached_input_tokens | 缓存命中的输入 token |
 | tool_output_chars | agent 实际看到的工具输出字符数（命令 stdout/stderr、MCP 结果）。直接反映 agentic-react 压缩输出的效果 |
 | wall_ms | 从启动 agent 到退出的墙钟时间（不含 checker） |
-| cost_usd | 仅在 agent 上报时记录（Claude Code `total_cost_usd`）；否则离线按价目表估算，单列说明价格假设 |
 | diffstat | agent 最终改动规模，用于发现"改太多" |
 
 ## 3. A/B 两组
@@ -54,7 +65,7 @@
 {"task":"vite-shadcn-admin/runtime-tasks-status-crash","category":"runtime-error","repo":"vite-shadcn-admin",
  "arm":"agentic","rep":1,"agent":"claude-code","model":"…","success":true,
  "output_tokens":4210,"reasoning_tokens":null,"completion_tokens":null,"turns":9,"tool_calls":8,"tool_call_arg_chars":3100,
- "input_tokens":5200,"cached_input_tokens":182000,"tool_output_chars":14800,"wall_ms":95000,"cost_usd":0.21,
+ "input_tokens":5200,"cached_input_tokens":182000,"cache_creation_input_tokens":0,"total_tokens":191410,"tool_output_chars":14800,"wall_ms":95000,"cost_usd":0.21,
  "diffstat":"1 file changed, 4 insertions(+), 1 deletion(-)","steps":[{"type":"regex","ok":true,"detail":"…"}]}
 ```
 

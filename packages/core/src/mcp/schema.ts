@@ -85,6 +85,12 @@ export const GetHtmlElementsSchema = z.object({
 });
 
 export const GetReactSourceCodeSchema = z.object({
+  includeRuntime: z
+    .boolean()
+    .default(false)
+    .describe(
+      'Include a bounded props and state preview for the selected instance or failed render. May expose application data.',
+    ),
   queries: z
     .array(z.string().min(1))
     .min(1)

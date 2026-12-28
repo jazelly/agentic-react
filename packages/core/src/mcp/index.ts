@@ -92,7 +92,7 @@ const builtInTools = [
   {
     name: 'get-react-source-code',
     description:
-      'Find matching elements using search strings and return deterministic React source context for the best candidate.',
+      'Find React source for the best matching element. A miss can include the last observed render or Vite failure on this page.',
     inputSchema: zodToJsonSchema(GetReactSourceCodeSchema),
   },
 ] as const;
@@ -982,6 +982,7 @@ export function initMcpServer(
               const response = (await requestRuntime<{
                 success: boolean;
                 reason?: string;
+                runtime?: unknown;
                 chosenMatch?: {
                   selector: string | null;
                   query: string;
@@ -1010,6 +1011,7 @@ export function initMcpServer(
               return toTextResponse({
                 success: true,
                 chosenMatch: response.chosenMatch,
+                runtime: response.runtime,
                 summary: buildSelectionContextSummary(enrichedContext, {
                   sourceRoot: rootDir,
                 }),

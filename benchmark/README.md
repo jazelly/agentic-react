@@ -6,6 +6,8 @@
 - **不只做 Vite**：主流 bundler 和 React 元框架各至少一个项目。
 - 零依赖脚本（Node ≥ 22），仓库 clone 在 `repos/`（已 gitignore）。
 
+See the [required token and USD reporting rules](METRICS.md#benchmark-reporting).
+
 ## 项目矩阵
 
 | id | bundler | framework | 渲染 | React | 包管理 | 许可 | 本机验证 |
@@ -21,7 +23,7 @@
 
 完整字段（repo URL、pinned SHA、dev/build/test/typecheck 命令、为什么选它、adapter 支持状态）在 [`manifest.json`](manifest.json)。
 
-外部长任务（只引用，不复制数据）：`../../agentic-node/benchmark/suites/swe-marathon`（`nextjs-vite-rewrite`）和 `frontierswe-v2`（Remotion）。
+SWE-Marathon remains an external reference in `manifest.json`. Run the optional [FrontierSWE Remotion experiment](HARBOR.md#remotion) separately.
 
 ## 目录
 

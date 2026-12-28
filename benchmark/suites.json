@@ -61,6 +61,16 @@
         "rr7-epic-stack__ssr-loader-missing-user-404": "high",
         "rr7-epic-stack__hydration-heading-viewport-attr": "high"
       }
+    },
+    {
+      "id": "frontierswe-v2",
+      "repo": "https://github.com/Proximal-Labs/frontier-swe-v2",
+      "runner": "harbor",
+      "tasks": {
+        "fitness-recap-video-in-remotion": {
+          "tier": "high"
+        }
+      }
     }
   ]
 }

@@ -9,6 +9,14 @@
 
 Select one or many elements in the browser. Agentic React turns each selection into source-aware text or JSON containing the React component, stable selector, source file, nearby code, owner trace, and any prepared UI tuning prompts.
 
+## Verify changes
+
+`agentic-react-verify --matrix check.mjs 40 80 120 -- npm test` runs the same layout assertion for each width and runs the test command if all widths pass. Export a default function from `check.mjs` that renders at the supplied width and throws on mismatch or returns false. Use `agentic-react-verify` without arguments to run the project's test script.
+
+## Start from a text description
+
+With no selection available, run `agentic-react-context < task.txt` from a Git checkout. The CLI in `@agentic-react/core` returns candidate JSX, related source, rendering sites and tests. Attach these excerpts to the first turn. The matches are lexical hints. Use a live selection for confirmed component ownership.
+
 ## Measured on Real Source-Location Tasks
 
 In a controlled three-area benchmark, both input methods found the correct React source. Replacing cropped screenshots with pasted Agentic React UI context reduced the tokens and observed runtime used by the agent to locate that source:
@@ -93,6 +101,10 @@ The Vite adapter injects the core browser runtime, attaches the runtime bridge t
 ```text
 http://localhost:<vite-port>/mcp
 ```
+
+If `get-react-source-code` finds no matching element, inspect the optional `lastFailure` in the same response. It reports a recent Vite error or a browser exception with a recognizable React render stack. This is a clue, not proof that the error caused the missing match. The browser keeps one bounded message and location in memory. Browser frame coordinates refer to the served module. Error messages can contain application data.
+
+Set `includeRuntime: true` in `get-react-source-code` to inspect the selected component instance. The optional `runtime` field contains bounded props and state previews. On a miss, `lastFailure.runtime` can include the failed render and its previous committed values when the development renderer exposes the active fiber. A state array lists stateful hooks in order. Class state is an object. Only use this option for trusted pages. The tool masks common credential names, but strings can contain sensitive data.
 
 ### Webpack
 

@@ -41,6 +41,23 @@ node scripts/validate-tasks.mjs --oracle next-webpack-jsoncrack
 
 Secrets: only via env or `~/.config/agentic-node/bench.env` (chmod 600). Never commit values. Experiment YAML `env_file` is a **path reference only**.
 
+## Remotion
+
+The standalone FrontierSWE v2 experiment selects only `fitness-recap-video-in-remotion` (high tier, one Cursor trial). It uses the stock Remotion control environment and the upstream separate verifier. The verifier scores frames and audio on six hidden inputs. This experiment does not measure an Agentic React adapter effect.
+
+From `benchmark/`, with an amd64 Docker environment sized for 8 CPUs, 16 GiB of task memory and 20 GiB of task storage:
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-primase.txt 'harbor==0.26.0'
+./scripts/prepare-remotion.sh
+.venv/bin/primase plan experiments/remotion.yaml
+.venv/bin/primase validate experiments/remotion.yaml
+.venv/bin/primase run experiments/remotion.yaml
+```
+
+The preparation script fetches the pinned upstream task into ignored local storage. The config reads `CURSOR_API_KEY` through the same local env file as the other Cursor experiments. Allow up to 20 hours for the agent and 2 hours for grading.
+
 ## Variants
 
 | Variant | Meaning |

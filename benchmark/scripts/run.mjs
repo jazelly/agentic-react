@@ -63,5 +63,5 @@ for (const task of listTasks(filter)) for (const arm of arms) for (let rep = 1; 
     success: check.success, ...usage, wall_ms, diffstat, steps: check.steps };
   fs.writeFileSync(path.join(runDir, 'result.json'), JSON.stringify(row, null, 2));
   fs.appendFileSync(path.join(BENCH, 'results', 'results.jsonl'), JSON.stringify(row) + '\n');
-  console.log(`  success=${row.success} output_tokens=${row.output_tokens ?? '-'} turns=${row.turns ?? '-'} wall=${Math.round(wall_ms / 1000)}s`);
+  console.log(`  success=${row.success} total_tokens=${row.total_tokens ?? 'unknown'} reported_usd=${row.cost_usd ?? 'unknown'} output_tokens=${row.output_tokens ?? '-'} turns=${row.turns ?? '-'} wall=${Math.round(wall_ms / 1000)}s`);
 }
