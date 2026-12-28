@@ -9,6 +9,14 @@
 
 Select one or many elements in the browser. Agentic React turns each selection into source-aware text or JSON containing the React component, stable selector, source file, nearby code, owner trace, and any prepared UI tuning prompts.
 
+## Verify changes
+
+`agentic-react-verify --matrix check.mjs 40 80 120 -- npm test` runs the same layout assertion for each width and runs the test command if all widths pass. Export a default function from `check.mjs` that renders at the supplied width and throws on mismatch or returns false. Use `agentic-react-verify` without arguments to run the project's test script.
+
+## Start from a text description
+
+With no selection available, run `agentic-react-context < task.txt` from a Git checkout. The CLI in `@agentic-react/core` returns candidate JSX, related source, rendering sites and tests. Attach these excerpts to the first turn. The matches are lexical hints. Use a live selection for confirmed component ownership.
+
 ## Measured on Real Source-Location Tasks
 
 In a controlled three-area benchmark, both input methods found the correct React source. Replacing cropped screenshots with pasted Agentic React UI context reduced the tokens and observed runtime used by the agent to locate that source:

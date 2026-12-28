@@ -25,7 +25,12 @@
     "name": "jazelly",
     "email": "xzha4350@gmail.com"
   },
+  "bin": {
+    "agentic-react-context": "./bin/agentic-react-context.mjs",
+    "agentic-react-verify": "./bin/agentic-react-verify.mjs"
+  },
   "files": [
+    "bin",
     "dist",
     "LICENSE",
     "README.md"
